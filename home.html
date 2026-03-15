@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Student Support System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/api.js"></script>
+    <script src="js/translations.js"></script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="home.html" class="logo" style="text-decoration: none !important;">
+            <i class="fas fa-robot" style="font-size: 2rem;"></i>
+            <span style="font-size: 1.2rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px;">AI Support Hub</span>
+        </a>
+            
+            <div class="menu-icon" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="home.html" class="active" data-i18n="nav_home">Home</a></li>
+                <li><a href="pages/admissions.html" data-i18n="nav_admissions">Admissions</a></li>
+                <li><a href="pages/academic.html" data-i18n="nav_academic">Academic</a></li>
+                <li><a href="pages/financial.html" data-i18n="nav_financial">Financial</a></li>
+                <li><a href="pages/campus.html" data-i18n="nav_campus">Campus Hub</a></li>
+                <li><a href="pages/mental-health.html" data-i18n="nav_wellness">Wellness</a></li>
+                <li><a href="pages/dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
+            </ul>
+
+            <div class="nav-right">
+                <button class="btn-login" id="loginBtn" data-i18n="nav_login">Login</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 data-i18n="hero_title">24/7 AI-Powered Student Support</h1>
+            <p data-i18n="hero_desc">Get instant answers to all your questions about admissions, academics, finances, campus life, and mental health.</p>
+            <div class="hero-buttons">
+                <button class="btn-primary" id="startChatBtn" data-i18n="btn_start_chat">
+                    <i class="fas fa-comment-dots"></i> Start Chatting
+                </button>
+                <button class="btn-secondary" id="exploreBtn" data-i18n="btn_explore">
+                    <i class="fas fa-compass"></i> Explore Services
+                </button>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="assets/images/hero-illustration.png" alt="AI Support Illustration">
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <h2 class="section-title" data-i18n="help_title">How Can We Help You Today?</h2>
+        <div class="features-grid">
+            <div class="feature-card" onclick="location.href='pages/admissions.html'">
+                <div class="feature-icon" style="background: #e3f2fd">
+                    <i class="fas fa-graduation-cap" style="color: #1976d2"></i>
+                </div>
+                <h3 data-i18n="feat_admission_title">Admission Assistance</h3>
+                <p data-i18n="feat_admission_desc">Program information, eligibility checks, application tracking</p>
+                <span class="feature-link" data-i18n="learn_more">Learn More →</span>
+            </div>
+
+            <div class="feature-card" onclick="location.href='pages/academic.html'">
+                <div class="feature-icon" style="background: #e8f5e8">
+                    <i class="fas fa-book" style="color: #2e7d32"></i>
+                </div>
+                <h3 data-i18n="feat_academic_title">Academic Support</h3>
+                <p data-i18n="feat_academic_desc">Course registration, credit requirements, academic calendar</p>
+                <span class="feature-link" data-i18n="learn_more">Learn More →</span>
+            </div>
+
+            <div class="feature-card" onclick="location.href='pages/financial.html'">
+                <div class="feature-icon" style="background: #fff3e0">
+                    <i class="fas fa-dollar-sign" style="color: #ed6c02"></i>
+                </div>
+                <h3 data-i18n="feat_financial_title">Financial Assistance</h3>
+                <p data-i18n="feat_financial_desc">Fee payment, scholarships, loan assistance</p>
+                <span class="feature-link" data-i18n="learn_more">Learn More →</span>
+            </div>
+
+            <div class="feature-card" onclick="location.href='pages/campus.html'">
+                <div class="feature-icon" style="background: #f3e5f5">
+                    <i class="fas fa-map-marker-alt" style="color: #9c27b0"></i>
+                </div>
+                <h3 data-i18n="feat_campus_title">Campus Support</h3>
+                <p data-i18n="feat_campus_desc">Hostel info, transportation, campus navigation</p>
+                <span class="feature-link" data-i18n="learn_more">Learn More →</span>
+            </div>
+
+            <div class="feature-card" onclick="location.href='pages/mental-health.html'">
+                <div class="feature-icon" style="background: #ffebee">
+                    <i class="fas fa-heart" style="color: #d32f2f"></i>
+                </div>
+                <h3 data-i18n="feat_wellness_title">Mental Health Support</h3>
+                <p data-i18n="feat_wellness_desc">Counseling appointments, stress management resources</p>
+                <span class="feature-link" data-i18n="learn_more">Learn More →</span>
+            </div>
+
+            <div class="feature-card" onclick="openChatbot()">
+                <div class="feature-icon" style="background: #e0f2f1">
+                    <i class="fas fa-robot" style="color: #00796b"></i>
+                </div>
+                <h3 data-i18n="feat_ai_chat_title">AI Chat Assistant</h3>
+                <p data-i18n="feat_ai_chat_desc">24/7 intelligent support with voice and multilingual features</p>
+                <span class="feature-link" data-i18n="chat_now">Chat Now →</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Features Showcase -->
+    <section class="ai-features">
+        <h2 class="section-title" data-i18n="ai_features_title">Advanced AI Features</h2>
+        <div class="ai-grid">
+            <div class="ai-item" id="cardVoice" onclick="toggleVoice()" style="cursor: pointer; transition: 0.3s;">
+                <i class="fas fa-microphone-alt"></i>
+                <h4 data-i18n="voice_title">Voice Interaction</h4>
+                <p data-i18n="voice_desc">Speak naturally and get voice responses</p>
+                <div id="voiceStatus" style="font-size: 0.8rem; opacity: 0.8;" data-i18n="voice_status">Click to Activate</div>
+            </div>
+            <div class="ai-item" id="cardLang" onclick="showLanguageSelector()" style="cursor: pointer; transition: 0.3s;">
+                <i class="fas fa-language"></i>
+                <h4 data-i18n="lang_title">Multilingual</h4>
+                <p data-i18n="lang_desc">Support for 10+ languages</p>
+                <div id="langStatus" style="font-size: 0.8rem; opacity: 0.8;" data-i18n="lang_status">Auto-detect Active</div>
+            </div>
+            <div class="ai-item" id="cardSentiment" onclick="analyzeMyVibe()" style="cursor: pointer; transition: 0.3s;">
+                <i class="fas fa-smile" id="vibeIcon"></i>
+                <h4 data-i18n="sentiment_title">Sentiment Analysis</h4>
+                <p data-i18n="sentiment_desc">Understanding your emotions</p>
+                <div id="vibeStatus" style="font-size: 0.8rem; opacity: 0.8;" data-i18n="sentiment_status">Neural Scan Idle</div>
+            </div>
+            <div class="ai-item" id="cardSocial" onclick="triggerSocialShare()" style="cursor: pointer; transition: 0.3s;">
+                <i class="fas fa-share-alt"></i>
+                <h4 data-i18n="social_title">Social Integration</h4>
+                <p data-i18n="social_desc">Connect via WhatsApp, Messenger</p>
+                <div style="font-size: 0.8rem; opacity: 0.8;" data-i18n="social_status">Share Achievements</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chatbot Widget -->
+    <div class="chat-widget" id="chatWidget">
+        <div class="chat-header" id="chatHeader">
+            <div class="chat-header-info">
+                <i class="fas fa-robot"></i>
+                <span>AI Assistant</span>
+            </div>
+            <div class="chat-header-actions">
+                <button class="btn-voice" id="voiceToggle">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <button class="btn-language-widget" id="widgetLanguage">
+                    <i class="fas fa-language"></i>
+                </button>
+                <button class="btn-close" id="closeChat">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-content">
+                    Hello! I'm your AI assistant. How can I help you today?
+                </div>
+                <span class="message-time">Just now</span>
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <div class="suggestions" id="suggestions">
+                <span class="suggestion-chip" onclick="setInput('Admission requirements')">Admission requirements</span>
+                <span class="suggestion-chip" onclick="setInput('Course registration')">Course registration</span>
+                <span class="suggestion-chip" onclick="setInput('Fee payment')">Fee payment</span>
+            </div>
+            <div class="input-wrapper">
+                <input type="text" id="userInput" placeholder="Type your message..." autocomplete="off">
+                <button class="btn-send" id="sendMessage">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Toggle Button -->
+    <button class="chat-toggle" id="chatToggle">
+        <i class="fas fa-comment"></i>
+        <span class="notification-badge">1</span>
+    </button>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Login to Student Portal</h3>
+                <button class="btn-close-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <button type="submit" class="btn-primary btn-block">Login</button>
+                </form>
+                <div class="modal-footer">
+                    <a href="#">Forgot Password?</a>
+                    <a href="#">Create Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4 data-i18n="footer_about_title">AI Student Support</h4>
+                <p data-i18n="footer_about">24/7 Intelligent assistance for all your student needs</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4 data-i18n="footer_quick_links">Quick Links</h4>
+                <ul>
+                    <li><a href="pages/admissions.html" data-i18n="nav_admissions">Admissions</a></li>
+                    <li><a href="pages/academic.html" data-i18n="nav_academic">Academic</a></li>
+                    <li><a href="pages/financial.html" data-i18n="nav_financial">Financial</a></li>
+                    <li><a href="pages/campus.html" data-i18n="nav_campus">Campus</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4 data-i18n="footer_support">Support</h4>
+                <ul>
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Use</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4 data-i18n="footer_contact">Contact</h4>
+                <p><i class="fas fa-phone"></i> +1 234 567 890</p>
+                <p><i class="fas fa-envelope"></i> support@studentai.edu</p>
+                <p><i class="fas fa-map-marker"></i> University Campus, NY</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p data-i18n="copyright">© 2024 AI Student Support System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/chatbot.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            const loginBtn = document.getElementById('loginBtn');
+            const navMenu = document.getElementById('navMenu');
+
+            if (!token) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            if (token) {
+                // If logged in, button says Logout
+                loginBtn.setAttribute('data-i18n', 'logout');
+                loginBtn.innerText = 'Logout';
+                loginBtn.style.background = 'linear-gradient(135deg, #ff5252 0%, #d32f2f 100%)';
+                loginBtn.style.color = 'white';
+                loginBtn.style.boxShadow = '0 4px 15px rgba(211, 47, 47, 0.3)';
+                loginBtn.onclick = () => AI_API.logout();
+
+                // Change NavBar for logged in
+                navMenu.innerHTML = `
+                    <li><a href="home.html" class="active" data-i18n="nav_home">Home</a></li>
+                    <li><a href="pages/admissions.html" data-i18n="nav_admissions">Admissions</a></li>
+                    <li><a href="pages/academic.html" data-i18n="nav_academic">Academic</a></li>
+                    <li><a href="pages/financial.html" data-i18n="nav_financial">Financial</a></li>
+                    <li><a href="pages/campus.html" data-i18n="nav_campus">Campus Hub</a></li>
+                    <li><a href="pages/mental-health.html" data-i18n="nav_wellness">Wellness</a></li>
+                    <li><a href="pages/dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
+                `;
+            }
+
+            // Always trigger translation after potential content update
+            const currentLang = localStorage.getItem('preferred_lang') || 'en';
+            if(window.applyTranslations) window.applyTranslations(currentLang);
+        });
+    </script>
+</body>
+</html>

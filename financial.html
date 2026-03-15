@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Financial Hub | Intelligent Student banking</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5c6bc0;
+            --secondary: #3f51b5;
+            --accent: #ffb300;
+            --success: #00b894;
+            --danger: #ff7675;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+        }
+
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); margin: 0; }
+
+        .navbar { background: white; padding: 1rem 4rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.03); position: sticky; top:0; z-index:100; }
+        .logo { display:flex; align-items:center; gap:12px; font-size:1.6rem; font-weight:700; color:var(--primary); text-decoration:none; }
+
+        .hero-section { background: linear-gradient(135deg, #5c6bc0 0%, #3949ab 100%); color: white; padding: 6rem 2rem 10rem; text-align: center; }
+
+        .balance-card-main {
+            max-width: 1200px;
+            margin: -6rem auto 3rem;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            padding: 0 20px;
+        }
+
+        .main-finance-card {
+            background: white;
+            border-radius: 40px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.06);
+        }
+
+        .side-analytics-card {
+            background: white;
+            border-radius: 40px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.06);
+            height: fit-content;
+        }
+
+        .fee-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem;
+            border-radius: 20px;
+            background: #f8fafc;
+            margin-bottom: 1rem;
+            border: 1px solid #f1f5f9;
+        }
+
+        .fee-item.urgent { background: #fff5f5; border-color: #ffe4e4; }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-paid { background: #e6fffa; color: #00b894; }
+        .status-unpaid { background: #fee2e2; color: #ef4444; }
+
+        /* Transactions Table */
+        .transaction-table { width: 100%; border-collapse: collapse; margin-top: 2rem; }
+        .transaction-table th { text-align: left; padding: 1rem; color: #64748b; font-weight: 500; font-size: 0.9rem; }
+        .transaction-table td { padding: 1.2rem 1rem; border-top: 1px solid #f1f5f9; font-size: 0.95rem; }
+
+        .amount-credit { color: #00b894; font-weight: 600; }
+        .amount-debit { color: #5c6bc0; font-weight: 600; }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 30px;
+            width: 450px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .input-group { text-align: left; margin-bottom: 1.5rem; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #64748b; }
+        .input-group input { width: 100%; padding: 1rem; border-radius: 12px; border: 2px solid #f1f5f9; outline: none; font-size: 1.1rem; }
+        .input-group input:focus { border-color: var(--primary); }
+
+        .btn-action {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 15px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+        .btn-action:hover { background: var(--secondary); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(92,107,192,0.2); }
+
+        .budget-spent-widget {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 2rem auto;
+        }
+
+        svg { transform: rotate(-90deg); }
+        .circle-bg { fill: none; stroke: #f1f5f9; stroke-width: 12px; }
+        .circle-progress { fill: none; stroke: var(--primary); stroke-width: 12px; stroke-linecap: round; stroke-dasharray: 440; stroke-dashoffset: 440; transition: stroke-dashoffset 1s ease-out; }
+
+        .progress-text {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .fade-up { animation: fadeUp 0.8s ease forwards; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="../home.html" class="logo" style="text-decoration: none !important;">
+            <i class="fas fa-robot" style="font-size: 1.8rem;"></i>
+            <span style="font-size: 1.1rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px;">AI Support Hub</span>
+        </a>
+        <div style="display:flex; align-items:center; gap:25px;">
+            <a href="dashboard.html" style="text-decoration:none; color:var(--text); font-weight:500;">Dashboard</a>
+            <a href="academic.html" style="text-decoration:none; color:var(--text); font-weight:500;">Academic</a>
+            <span id="headerBalance" style="background:rgba(92,107,192,0.08); padding:8px 16px; border-radius:12px; color:var(--primary); font-weight:700;">$0.00</span>
+        </div>
+    </nav>
+
+    <header class="hero-section">
+        <h1 class="fade-up">Professional Financial Management</h1>
+        <p class="fade-up" style="animation-delay: 0.1s; opacity:0.9;">Analyze spending patterns, secure scholarships, and manage your tuition with AI-powered insights.</p>
+    </header>
+
+    <main class="balance-card-main">
+        <div class="main-finance-card fade-up" style="animation-delay: 0.2s;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2.5rem;">
+                <h2 style="margin:0;">Wallet & Fees</h2>
+                <button class="btn-action" style="width:fit-content; padding:10px 25px; border-radius:30px;" onclick="openModal()">
+                    <i class="fas fa-plus"></i> Add Funds
+                </button>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; margin-bottom:3rem;">
+                <div class="fee-item">
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <i class="fas fa-university" style="color:var(--primary); font-size:1.4rem;"></i>
+                        <div>
+                            <div style="font-size:0.85rem; color:#64748b;">Tuition Fee</div>
+                            <div style="font-weight:700;">$4,250.00</div>
+                        </div>
+                    </div>
+                    <span class="status-badge status-paid">Paid</span>
+                </div>
+                <div class="fee-item urgent">
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <i class="fas fa-book" style="color:#ef4444; font-size:1.4rem;"></i>
+                        <div>
+                            <div style="font-size:0.85rem; color:#64748b;">Resource Dues</div>
+                            <div style="font-weight:700;">$45.50</div>
+                        </div>
+                    </div>
+                    <span class="status-badge status-unpaid">Pending</span>
+                </div>
+            </div>
+
+            <h3>Recent AI Transactions</h3>
+            <table class="transaction-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Type</th>
+                        <th style="text-align:right;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionList">
+                    <!-- Dynamic Rows -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="side-analytics-card fade-up" style="animation-delay: 0.3s;">
+            <h3 style="margin:0;"><i class="fas fa-analytics" style="color:var(--primary);"></i> AI Insights</h3>
+            <p style="font-size:0.85rem; color:#64748b; line-height:1.6; margin-top:1rem;">We've analyzed your spending. You are spending 12% less on dining this month vs average.</p>
+
+            <div class="budget-spent-widget">
+                <svg width="180" height="180">
+                    <circle class="circle-bg" cx="90" cy="90" r="70"></circle>
+                    <circle class="circle-progress" id="progressCircle" cx="90" cy="90" r="70"></circle>
+                </svg>
+                <div class="progress-text">
+                    <div style="font-size:1.8rem; font-weight:700; color:var(--primary);" id="progressValue">0%</div>
+                    <div style="font-size:0.75rem; color:#64748b;">Budget Spent</div>
+                </div>
+            </div>
+
+            <div style="background:#f8fafc; padding:1.5rem; border-radius:20px; margin-top:2rem;">
+                <h4 style="margin:0 0 10px; font-size:0.9rem;">Scholarship Matcher</h4>
+                <div id="scholarships">
+                    <!-- Dynamic Scholarships -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="depositModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-top:0;">Add Funds to Wallet</h2>
+            <p style="color:#64748b; font-size:0.9rem; margin-bottom:2rem;">Instantly recharge your AI-Pay wallet for fees and campus services.</p>
+            
+            <div class="input-group">
+                <label>Amount (USD)</label>
+                <input type="number" id="depositAmount" placeholder="0.00" min="10">
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:2rem;">
+                <button class="btn-action" style="background:#f1f5f9; color:#1e293b;" onclick="closeModal()">Cancel</button>
+                <button class="btn-action" onclick="confirmDeposit()">Proceed to Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const student = JSON.parse(localStorage.getItem('user'));
+
+        document.addEventListener('DOMContentLoaded', refreshFinancials);
+
+        async function refreshFinancials() {
+            const data = await AI_API.getStudentData();
+            if(!data || !data.finance) return;
+
+            // Update Balances
+            const balanceStr = `$${data.finance.balance.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            document.getElementById('headerBalance').innerText = balanceStr;
+            
+            // Render Transactions
+            const transList = document.getElementById('transactionList');
+            const transactions = data.finance.transactions || [];
+            
+            if (transactions.length === 0) {
+                transList.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:2rem; color:#64748b;">No recent transactions found.</td></tr>';
+            } else {
+                transList.innerHTML = transactions.map(t => `
+                    <tr>
+                        <td style="color:#64748b; font-size:0.85rem;">${t.date}</td>
+                        <td><div style="font-weight:600;">${t.title}</div></td>
+                        <td><span style="font-size:0.75rem; text-transform:uppercase; font-weight:700; opacity:0.6;">${t.type}</span></td>
+                        <td style="text-align:right;" class="amount-${t.type}">${t.type === 'credit' ? '+' : '-'}$${Math.abs(t.amount).toFixed(2)}</td>
+                    </tr>
+                `).join('');
+            }
+
+            // Update Progress Circle
+            const percent = 68; // Mock spending percentage
+            const circle = document.getElementById('progressCircle');
+            const offset = 440 - (440 * percent) / 100;
+            circle.style.strokeDashoffset = offset;
+            document.getElementById('progressValue').innerText = `${percent}%`;
+
+            // Render Scholarships
+            const scholarBox = document.getElementById('scholarships');
+            scholarBox.innerHTML = data.finance.scholarships.map(s => `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding:10px 0; border-top:1px solid #e2e8f0;">
+                    <div>
+                        <div style="font-weight:600; font-size:0.85rem;">${s.name}</div>
+                        <div style="font-size:0.7rem; color:#64748b;">${s.cover}</div>
+                    </div>
+                    <span style="color:var(--primary); font-weight:700; font-size:0.85rem;">${s.match}% Match</span>
+                </div>
+            `).join('');
+        }
+
+        function openModal() { document.getElementById('depositModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('depositModal').style.display = 'none'; }
+
+        async function confirmDeposit() {
+            const amountInput = document.getElementById('depositAmount');
+            const amount = amountInput.value;
+            const btn = event.currentTarget;
+
+            if(!amount || amount < 10) return alert("Please enter at least $10.00");
+
+            btn.disabled = true;
+            btn.innerHTML = 'Processing... <i class="fas fa-spinner fa-spin"></i>';
+
+            try {
+                const res = await AI_API.depositFunds(amount);
+                if(res.newBalance !== undefined) {
+                    closeModal();
+                    amountInput.value = '';
+                    alert(`✅ SUCCESS: $${Number(amount).toFixed(2)} added to your AI-Pay wallet.`);
+                    refreshFinancials();
+                } else {
+                    alert(`❌ Transaction Declined: ${res.error || "Please verify your payment method."}`);
+                }
+            } catch (err) {
+                alert("❌ Connection Error: AI Financial Hub is currently undergoing maintenance.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Proceed to Payment';
+            }
+        }
+    </script>
+</body>
+</html>

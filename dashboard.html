@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Mastery Dashboard - AI Support</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/translations.js"></script>
+    <style>
+        :root {
+            --primary: #1976d2;
+            --secondary: #0d47a1;
+            --accent: #ff4081;
+            --bg: #f4f7fc;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text: #2d3436;
+            --glass-border: rgba(255,255,255,0.3);
+            --sidebar-active: rgba(25, 118, 210, 0.08);
+        }
+
+        [data-theme='dark'] {
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.8);
+            --text: #f8fafc;
+            --glass-border: rgba(255,255,255,0.1);
+            --sidebar-active: rgba(255, 255, 255, 0.1);
+            --primary: #3b82f6;
+        }
+
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); margin: 0; transition: background 0.3s, color 0.3s; }
+        
+        .navbar { background: var(--card-bg); backdrop-filter: blur(10px); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 15px rgba(0,0,0,0.05); border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; z-index: 100; }
+        
+        .logo { display:flex; align-items:center; gap:10px; font-size:1.5rem; font-weight:700; color:var(--primary); text-decoration:none; }
+
+        .dashboard-hero { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 4rem 2rem 6rem; text-align: left; position: relative; }
+
+        .main-container { max-width: 1400px; margin: -4rem auto 4rem; display: grid; grid-template-columns: 280px 1fr 350px; gap: 2rem; padding: 0 20px; }
+
+        .sidebar { background: var(--card-bg); backdrop-filter: blur(10px); border-radius: 25px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.05); height: fit-content; border: 1px solid var(--glass-border); }
+
+        .sidebar-item { padding: 1rem; border-radius: 12px; margin-bottom: 0.5rem; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 15px; font-weight: 500; color: #64748b; }
+        .sidebar-item:hover, .sidebar-item.active { background: var(--sidebar-active); color: var(--primary); }
+
+        .glass-card { background: var(--card-bg); backdrop-filter: blur(10px); border-radius: 30px; padding: 2rem; box-shadow: 0 20px 50px rgba(0,0,0,0.05); border: 1px solid var(--glass-border); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+
+        .stat-card { background: var(--card-bg); padding: 1.5rem; border-radius: 20px; border: 1px solid var(--glass-border); display: flex; align-items: center; gap: 15px; }
+
+        .stat-icon { width: 50px; height: 50px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+
+        .feed-item { padding: 1rem; border-bottom: 1px solid var(--glass-border); display: flex; gap: 15px; }
+
+        /* AI Chat Floating Widget */
+        .ai-chat-widget { position: fixed; bottom: 30px; right: 30px; width: 380px; height: 500px; background: var(--card-bg); backdrop-filter: blur(20px); border-radius: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); border: 1px solid var(--glass-border); display: none; flex-direction: column; overflow: hidden; z-index: 1000; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .ai-chat-header { padding: 1.5rem; background: var(--primary); color: white; display: flex; justify-content: space-between; align-items: center; }
+        .ai-chat-messages { flex: 1; padding: 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 10px 15px; border-radius: 15px; max-width: 80%; font-size: 0.9rem; line-height: 1.4; }
+        .msg.ai { background: rgba(25, 118, 210, 0.1); align-self: flex-start; border-bottom-left-radius: 0; }
+        .msg.user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 0; }
+        .ai-chat-input { padding: 1rem; border-top: 1px solid var(--glass-border); display: flex; gap: 10px; }
+        .ai-chat-input input { flex: 1; padding: 10px; background: rgba(0,0,0,0.05); border: none; border-radius: 10px; color: var(--text); outline: none; }
+
+        .fade-in { animation: fadeIn 0.8s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .course-card { padding: 1.5rem; border-radius: 20px; background: rgba(0,0,0,0.02); margin-bottom: 1rem; transition: 0.3s; }
+        .course-card:hover { transform: translateX(10px); background: rgba(0,0,0,0.04); }
+
+        .switch { position: relative; display: inline-block; width: 60px; height: 34px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        @media (max-width: 1100px) { .main-container { grid-template-columns: 1fr; } .sidebar { display: none; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="../home.html" class="logo">
+            <i class="fas fa-robot" style="font-size: 1.8rem;"></i>
+            <span>AI Support Hub</span>
+        </a>
+        <div style="display:flex; gap:20px; align-items:center;">
+            <i class="fas fa-moon" id="theme-toggle" style="color:#b2bec3; cursor:pointer;" onclick="toggleTheme()"></i>
+            <i class="fas fa-bell" style="color:#b2bec3; cursor:pointer;"></i>
+            <div style="width:40px; height:40px; border-radius:50%; background:#dfe6e9; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                <img id="userAvatar" src="https://ui-avatars.com/api/?name=User&background=1976d2&color=fff" alt="Profile">
+            </div>
+            <span style="font-weight:600;" id="userName" data-i18n="loading">Loading...</span>
+        </div>
+    </nav>
+
+    <header class="dashboard-hero">
+        <div style="max-width:1400px; margin:0 auto; padding:0 20px;">
+            <h1 class="fade-in"><span data-i18n="welcome">Morning</span>, <span id="welcomeName">Alex</span>! 🎓</h1>
+            <p class="fade-in" style="animation-delay:0.2s;" data-i18n="hero_desc_dash">You've completed 82% of your weekly goals. Your academic momentum is high!</p>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <aside class="sidebar fade-in" style="animation-delay:0.3s;">
+            <div class="sidebar-item active" onclick="switchView('Overview', this)" data-i18n="overview"><i class="fas fa-th-large"></i> Overview</div>
+            <div class="sidebar-item" onclick="switchView('Courses', this)" data-i18n="courses"><i class="fas fa-graduation-cap"></i> Courses</div>
+            <div class="sidebar-item" onclick="switchView('Schedule', this)" data-i18n="schedule"><i class="fas fa-calendar-check"></i> Schedule</div>
+            <div class="sidebar-item" onclick="window.location.href='financial.html'" data-i18n="nav_financial"><i class="fas fa-wallet"></i> Finance</div>
+            <div class="sidebar-item" onclick="window.location.href='mental-health.html'" data-i18n="nav_wellness"><i class="fas fa-heartbeat" style="color:#ec407a;"></i> Wellness</div>
+            <hr style="opacity:0.1; margin: 2rem 0;">
+            <div class="sidebar-item" onclick="switchView('Settings', this)" data-i18n="settings"><i class="fas fa-cog"></i> Settings</div>
+            <div class="sidebar-item" onclick="AI_API.logout()" style="color:#ef4444; margin-top:0.5rem; cursor:pointer;" data-i18n="logout">
+                <i class="fas fa-sign-out-alt"></i> <strong>Logout</strong>
+            </div>
+        </aside>
+
+        <section id="module-container" class="fade-in" style="animation-delay:0.4s;">
+            <!-- Overview View (Default) -->
+            <div id="view-Overview">
+                <div class="stats-grid">
+                 <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(25,118,210,0.1); color:var(--primary);"><i class="fas fa-star"></i></div>
+                    <div style="flex:1;"><p style="margin:0; font-size:0.8rem; color:#666;" data-i18n="gpa">GPA</p><h3 style="margin:0;" id="gpaStat">0.00</h3></div>
+                    <i class="fas fa-share-alt" style="cursor:pointer; color:var(--primary); opacity:0.5;" onclick="shareToSocial('GPA Achievement', 'I just hit a new GPA peak!')"></i>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(233,30,99,0.1); color:#e91e63;"><i class="fas fa-fire"></i></div>
+                    <div style="flex:1;"><p style="margin:0; font-size:0.8rem; color:#666;" data-i18n="streak">Streak</p><h3 style="margin:0;" id="streakStat">0 Days</h3></div>
+                    <i class="fas fa-share-alt" style="cursor:pointer; color:#e91e63; opacity:0.5;" onclick="shareToSocial('Academic Streak', 'My study streak is on fire!')"></i>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(76,175,80,0.1); color:#4caf50;"><i class="fas fa-check-circle"></i></div>
+                    <div><p style="margin:0; font-size:0.8rem; color:#666;" data-i18n="tasks">Tasks</p><h3 style="margin:0;" id="taskStat">0 Done</h3></div>
+                </div>
+                </div>
+
+                <div class="glass-card" style="margin-bottom:2rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                        <h3 style="margin:0;" data-i18n="performance_title">Performance Analytics</h3>
+                        <button onclick="location.reload()" class="btn-primary" style="width:auto; padding:5px 15px; font-size:0.7rem; background:rgba(0,0,0,0.05); color:var(--text); border:1px solid var(--glass-border);" data-i18n="neural_refresh">Force Neural Refresh</button>
+                    </div>
+                    <canvas id="performanceChart" height="120"></canvas>
+                </div>
+
+                <h3 style="margin:2rem 0 1.5rem;" data-i18n="ai_hub_title">Advanced AI Hub</h3>
+                <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 2rem;">
+                    <div class="stat-card" id="dashVoiceCard" onclick="startVoiceProtocol()" style="cursor:pointer; transition:0.3s;">
+                        <div class="stat-icon" style="background:rgba(255,64,129,0.1); color:var(--accent);"><i class="fas fa-microphone"></i></div>
+                        <div style="flex:1;"><p style="margin:0; font-size:0.8rem; color:#666;" data-i18n="voice_title">Voice Interaction</p><h4 style="margin:0;" id="dashVoiceStatus">Tap to Speak</h4></div>
+                    </div>
+                    <div class="stat-card" onclick="showLanguageSelector()" style="cursor:pointer; transition:0.3s;">
+                        <div class="stat-icon" style="background:rgba(76,175,80,0.1); color:#4caf50;"><i class="fas fa-language"></i></div>
+                        <div style="flex:1;"><p style="margin:0; font-size:0.8rem; color:#666;" data-i18n="lang_title">Multilingual</p><h4 style="margin:0;" data-i18n="switch_language">Switch Language</h4></div>
+                    </div>
+                    <div class="stat-card" onclick="analyzeMyVibe()" style="cursor:pointer; transition:0.3s;">
+                        <div class="stat-icon" style="background:rgba(255,179,0,0.1); color:#ffb300;"><i class="fas fa-smile" id="dashVibeIcon"></i></div>
+                        <div style="flex:1;"><p style="margin:0; font-size:0.8rem; color:#666;" data-i18n="sentiment_title">Sentiment Analysis</p><h4 style="margin:0;" id="dashVibeStatus">Analyze Mood</h4></div>
+                    </div>
+                    <div class="stat-card" onclick="triggerSocialShare()" style="cursor:pointer; transition:0.3s;">
+                        <div class="stat-icon" style="background:rgba(156,39,176,0.1); color:#9c27b0;"><i class="fas fa-share-alt"></i></div>
+                        <div style="flex:1;"><p style="margin:0; font-size:0.8rem; color:#666;" data-i18n="social_title">Social Export</p><h4 style="margin:0;" data-i18n="promote_results">Promote Results</h4></div>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+                    <div class="glass-card">
+                        <h4 data-i18n="course_progress_title">Course Progress</h4>
+                        <div id="courseProgressList" style="margin-top:1.5rem;"></div>
+                    </div>
+                    <div class="glass-card">
+                        <h4 data-i18n="deadline_title">Upcoming Deadline</h4>
+                        <div id="deadlineCard" style="margin-top:1.5rem; padding:1rem; background:rgba(25,64,129,0.05); border-radius:15px; border-left:4px solid var(--accent);">
+                            <h5 style="margin:0; color:var(--accent);" id="deadlineTitle">Loading...</h5>
+                            <p style="margin:5px 0 0; font-size:0.8rem; color:#666;" id="deadlineTime">Checking portal...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Courses View -->
+            <div id="view-Courses" style="display:none;">
+                <div class="glass-card">
+                    <h2 style="margin:0 0 2rem;" data-i18n="courses">My Academic Catalog</h2>
+                    <div id="fullCourseList">
+                        <!-- Dynamic Course Content -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule View -->
+            <div id="view-Schedule" style="display:none;">
+                <div class="glass-card">
+                    <h2 style="margin:0 0 2rem;" data-i18n="schedule">Active Schedule</h2>
+                    <div style="background: rgba(0,0,0,0.05); border-radius: 20px; padding: 2rem;">
+                        <table style="width:100%; text-align: left; border-collapse: collapse;">
+                            <thead>
+                                <tr style="color: #64748b; font-size: 0.85rem; border-bottom: 2px solid #ddd;">
+                                    <th style="padding: 10px;" data-i18n="TIME">TIME</th>
+                                    <th style="padding: 10px;" data-i18n="SUBJECT">SUBJECT</th>
+                                    <th style="padding: 10px;" data-i18n="ROOM">ROOM</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scheduleBody">
+                                <!-- Dynamic Schedule -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="view-Settings" style="display:none;">
+                <div class="glass-card">
+                    <h2 style="margin:0 0 2rem;">System Configuration</h2>
+                    
+                    <div class="feed-item" style="justify-content: space-between; align-items: center;">
+                        <div>
+                            <p style="margin:0; font-weight: 600;" data-i18n="dark_mode_title">Dark Mode Protocol</p>
+                            <p style="margin:4px 0 0; font-size:0.8rem; color:#666;" data-i18n="dark_mode_desc">Switch to high-contrast night theme.</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="darkModeInput" onchange="toggleTheme()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="feed-item" style="justify-content: space-between; align-items: center; margin-top: 1rem;">
+                        <div>
+                            <p style="margin:0; font-weight: 600;" data-i18n="neural_sync_title">Neural Link Sync</p>
+                            <p style="margin:4px 0 0; font-size:0.8rem; color:#666;" data-i18n="neural_sync_desc">Synchronize your study patterns across neural nodes.</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="feed-item" style="justify-content: space-between; align-items: center; margin-top: 1rem;">
+                        <div>
+                            <p style="margin:0; font-weight: 600;" data-i18n="voice_protocol_title">Advanced Voice Protocol</p>
+                            <p style="margin:4px 0 0; font-size:0.8rem; color:#666;" data-i18n="voice_protocol_desc">Enable AI Speech-to-Text and TTS response.</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="voiceToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="feed-item" style="justify-content: space-between; align-items: center; margin-top: 1rem;">
+                        <div>
+                            <p style="margin:0; font-weight: 600;" data-i18n="lang_mode_title">Linguistic Mode</p>
+                            <p style="margin:4px 0 0; font-size:0.8rem; color:#666;" data-i18n="lang_mode_desc">Preferred Neural Output Language.</p>
+                        </div>
+                        <select id="langSelect" style="padding:5px; border-radius:5px; background:rgba(0,0,0,0.05); color:var(--text); border:none;">
+                            <option value="en">English (Neural)</option>
+                            <option value="es">Español (ES)</option>
+                            <option value="fr">Français (FR)</option>
+                            <option value="hi">हिन्दी (IN)</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-top: 2rem;">
+                        <h4 data-i18n="ai_faq_title">Dynamic AI FAQs</h4>
+                        <div id="aiFaqContainer" style="margin-top:10px;">
+                            <!-- AI Generated FAQs -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <aside class="fade-in" style="animation-delay:0.5s;">
+            <div class="glass-card" style="padding:1.5rem;">
+                <h4 style="margin:0 0 1.5rem;"><i class="fas fa-bolt" style="color:#ffb300;"></i> AI Feed</h4>
+                <div id="feedList">
+                    <!-- Feed items injected here -->
+                </div>
+                <button onclick="openAiAssistant()" class="btn-primary" style="width:100%; margin-top:1.5rem; background:var(--secondary); color:white; border:none; padding:12px; border-radius:12px; cursor:pointer;" data-i18n="btn_open_ai">Open AI Assistant</button>
+            </div>
+            <div class="ai-chat-widget" id="aiChatWidget">
+        <div class="ai-chat-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <i class="fas fa-robot"></i>
+                <span id="aiStatusName" style="font-weight:700;">Mindra AI</span>
+                <span id="sentimentDot" title="Sentiment Indicator" style="width:8px; height:8px; background:#4caf50; border-radius:50%; margin-left:5px;"></span>
+            </div>
+            <i class="fas fa-times" style="cursor:pointer;" onclick="toggleAiAssistant()"></i>
+        </div>
+        <div class="ai-chat-messages" id="chatMessages">
+            <div class="msg ai">Hello! I am Mindra, your academic neural assistant. How can I guide your progress today?</div>
+        </div>
+        <div class="ai-chat-input">
+            <i class="fas fa-microphone" id="voiceBtn" style="cursor:pointer; color:var(--primary); padding-top:10px;" onclick="startVoiceInput()"></i>
+            <input type="text" id="chatInput" placeholder="Ask about GPA, dues, or DL concepts..." onkeypress="if(event.key === 'Enter') sendChatMessage()">
+            <button class="btn-primary" style="width: auto; padding: 10px;" onclick="sendChatMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+            <div class="glass-card" style="padding:1.5rem; margin-top:2rem;">
+                <h4 style="margin:0 0 1rem; color:var(--primary);" data-i18n="financial_hub"><i class="fas fa-wallet"></i> AI Financial Hub</h4>
+                <div style="background:#f8fafc; padding:1rem; border-radius:15px; margin-bottom:1rem;">
+                    <div style="font-size:0.75rem; color:#636e72;" data-i18n="wallet_balance">Available Wallet</div>
+                    <div style="font-size:1.4rem; font-weight:700;" id="dashBalance">$0.00</div>
+                </div>
+                <div style="font-size:0.8rem; color:#636e72;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                        <span data-i18n="pending_fees">Pending Fees</span>
+                        <span style="color:#ef4444; font-weight:600;">$45.50</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span data-i18n="scholarship_match">Next Schol. Match</span>
+                        <span style="color:#27ae60; font-weight:600;">95%</span>
+                    </div>
+                </div>
+                <a href="financial.html" style="text-decoration:none;">
+                    <button style="width:100%; margin-top:1.2rem; background:transparent; border:2px solid var(--primary); color:var(--primary); padding:10px; border-radius:12px; font-weight:600; cursor:pointer; transition:0.3s;" onmouseover="this.style.background='rgba(25,118,210,0.05)'" onmouseout="this.style.background='transparent'" data-i18n="btn_manage_funds">
+                        Manage Funds
+                    </button>
+                </a>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        let studentData = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Apply Theme
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('darkModeInput').checked = true;
+            }
+
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user'));
+            
+            if (!token) {
+                window.location.href = '../index.html';
+                return;
+            }
+
+            // Immediately show cached user name for speed
+            if (user && user.name) {
+                document.getElementById('userName').innerText = user.name;
+                document.getElementById('welcomeName').innerText = user.name.split(' ')[0];
+                document.getElementById('userAvatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=1976d2&color=fff`;
+            }
+
+            // 1. Fetch Fresh Data from Backend
+            const data = await AI_API.getStudentData();
+            studentData = data;
+            
+            if (data && data.name) {
+                document.getElementById('userName').innerText = data.name;
+                document.getElementById('welcomeName').innerText = data.name.split(' ')[0];
+                document.getElementById('userAvatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(data.name)}&background=1976d2&color=fff`;
+                document.getElementById('gpaStat').innerText = data.gpa || '0.00';
+                document.getElementById('streakStat').innerText = `${data.streak || 0} Days`;
+                document.getElementById('taskStat').innerText = `${data.tasksDone || 0} Done`;
+                
+                // Update Finance Hub Widget
+                if (data.finance) {
+                    document.getElementById('dashBalance').innerText = `$${data.finance.balance.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+                }
+
+                // Update Course Progress & List
+                const courseDiv = document.getElementById('courseProgressList');
+                const fullCourseDiv = document.getElementById('fullCourseList');
+                
+                if (data.courses && data.courses.length > 0) {
+                    courseDiv.innerHTML = data.courses.slice(0, 2).map(c => `
+                        <div style="margin-top:1rem;">
+                            <p style="font-size:0.85rem; margin-bottom:5px;">${c.name}</p>
+                            <div style="height:6px; background:#eee; border-radius:3px;"><div style="width:${c.progress}%; background:var(--primary); height:100%; border-radius:3px;"></div></div>
+                        </div>
+                    `).join('');
+
+                    fullCourseDiv.innerHTML = data.courses.map(c => `
+                        <div class="course-card">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <h4 style="margin:0; color:var(--primary);">${c.name}</h4>
+                                    <p style="margin:5px 0 0; font-size:0.85rem; color:#64748b;">Module: ${c.nextModule || 'Academic Intro'}</p>
+                                </div>
+                                <div style="font-weight:700; color:var(--primary);">${c.progress}%</div>
+                            </div>
+                            <div style="height:8px; background:rgba(0,0,0,0.05); border-radius:4px; margin-top:15px;">
+                                <div style="width:${c.progress}%; background:var(--primary); height:100%; border-radius:4px;"></div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    courseDiv.innerHTML = '<p style="font-size:0.8rem; color:#999;">No active courses.</p>';
+                }
+
+                // Update Schedule using actual course data
+                const scheduleBody = document.getElementById('scheduleBody');
+                if (data.courses && data.courses.length > 0) {
+                    scheduleBody.innerHTML = data.courses.map((c, i) => `
+                        <tr style="border-bottom: 1px solid rgba(0,0,0,0.05);">
+                            <td style="padding:15px; font-weight:600; font-size:0.9rem;">${9 + i}:00 AM</td>
+                            <td style="padding:15px; font-size:0.9rem;">${c.name}</td>
+                            <td style="padding:15px; color:#64748b; font-size:0.9rem;">Node-${400 + i}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    scheduleBody.innerHTML = '<tr><td colspan="3" style="padding:20px; text-align:center; color:#999;">No classes scheduled.</td></tr>';
+                }
+
+                // Update Feed
+                const feedDiv = document.getElementById('feedList');
+                if (data.notifications && data.notifications.length > 0) {
+                    feedDiv.innerHTML = data.notifications.map(n => `
+                        <div class="feed-item">
+                            <div style="width:10px; height:10px; border-radius:50%; background:${n.priority === 'high' ? '#ef4444' : '#1976d2'}; margin-top:5px;"></div>
+                            <div>
+                                <p style="margin:0; font-size:0.85rem; font-weight:600;">${n.text}</p>
+                                <p style="margin:4px 0 0; font-size:0.75rem; color:#666;">${n.time}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    feedDiv.innerHTML = '<p>No new updates.</p>';
+                }
+
+                // AI FAQs Loading
+                fetch('/api/ai/faqs', { headers: { 'Authorization': `Bearer ${token}` }})
+                .then(r => r.json())
+                .then(faqs => {
+                    const faqCont = document.getElementById('aiFaqContainer');
+                    faqCont.innerHTML = faqs.map(f => `
+                        <div style="margin-bottom:10px; padding:10px; background:rgba(0,0,0,0.03); border-radius:10px;">
+                            <b style="font-size:0.8rem; display:block; cursor:pointer;" onclick="fillFaq('${f.q}')"><i class="fas fa-question-circle"></i> <span data-i18n="faq_item">${f.q}</span></b>
+                        </div>
+                    `).join('');
+                });
+
+            } else {
+                window.location.href = '../index.html';
+            }
+
+            // 2. Performance Chart with Dynamic Variation (Fluctuating)
+            const baseData = [65, 72, 68, 85, 82, 91];
+            // Ensure userSeed is valid even if data.gpa is missing
+            const gpaValue = (data && data.gpa) ? parseFloat(data.gpa) : 3.5;
+            const userSeed = gpaValue * 10;
+            
+            // Add fluctuation: Base * seed/40 + variation
+            const dynamicData = baseData.map(v => {
+                const calculated = Math.round(v * (userSeed / 45));
+                const fluctuation = Math.floor(Math.random() * 15) - 7; // Add +/- 7% variation
+                return Math.max(30, Math.min(100, calculated + fluctuation));
+            });
+
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+                    datasets: [{
+                        label: 'Mastery Level',
+                        data: dynamicData,
+                        borderColor: '#1976d2',
+                        backgroundColor: 'rgba(25, 118, 210, 0.05)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { 
+                        y: { 
+                            display: false,
+                            min: 0,
+                            max: 100
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        });
+
+        function switchView(viewName, element) {
+            // Hide all views
+            document.querySelectorAll('#module-container > div').forEach(v => v.style.display = 'none');
+            // Show target view
+            document.getElementById(`view-${viewName}`).style.display = 'block';
+            
+            // Highlight sidebar
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            element.classList.add('active');
+
+            if(viewName !== 'Overview') {
+                 Swal.fire({
+                    title: `${viewName} Node Decrypted`,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    icon: 'success'
+                });
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-toggle');
+            if (body.hasAttribute('data-theme')) {
+                body.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                icon.className = 'fas fa-moon';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                icon.className = 'fas fa-sun';
+            }
+        }
+
+        function toggleAiAssistant() {
+            const widget = document.getElementById('aiChatWidget');
+            widget.style.display = widget.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function openAiAssistant() {
+            toggleAiAssistant();
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const messages = document.getElementById('chatMessages');
+            const text = input.value.trim();
+            if (!text) return;
+
+            // Add user message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'msg user';
+            userMsg.innerText = text;
+            messages.appendChild(userMsg);
+            input.value = '';
+            messages.scrollTop = messages.scrollHeight;
+
+            // Add thinking state
+            const aiMsg = document.createElement('div');
+            aiMsg.className = 'msg ai';
+            aiMsg.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mindra is thinking...';
+            messages.appendChild(aiMsg);
+            messages.scrollTop = messages.scrollHeight;
+
+            const response = await AI_API.sendMessage(text);
+            
+            // Sentiment Indicator logic
+            const dot = document.getElementById('sentimentDot');
+            if(response.includes('Compassionate')) dot.style.background = '#ffb300';
+            else if(response.includes('Synergy')) dot.style.background = '#4caf50';
+            else dot.style.background = '#1976d2';
+
+            aiMsg.innerText = response;
+            messages.scrollTop = messages.scrollHeight;
+
+            // TTS Readout
+            if(document.getElementById('voiceToggle').checked) {
+                const utterance = new SpeechSynthesisUtterance(response);
+                const selLang = document.getElementById('langSelect').value;
+                utterance.lang = selLang === 'hi' ? 'hi-IN' : selLang === 'es' ? 'es-ES' : 'en-US';
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function startVoiceInput() {
+            if (!('webkitSpeechRecognition' in window)) {
+                Swal.fire("Incompatible", "Voice Recognition not supported in this browser node.", "error");
+                return;
+            }
+            const recognition = new webkitSpeechRecognition();
+            const lang = document.getElementById('langSelect').value || 'en';
+            recognition.lang = lang === 'hi' ? 'hi-IN' : lang === 'es' ? 'es-ES' : lang === 'fr' ? 'fr-FR' : 'en-US';
+            
+            const btn = document.getElementById('voiceBtn');
+            btn.style.color = '#ef4444';
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('chatInput').value = transcript;
+                btn.style.color = 'var(--primary)';
+                sendChatMessage();
+            };
+            recognition.onerror = () => btn.style.color = 'var(--primary)';
+            recognition.start();
+        }
+
+        function fillFaq(q) {
+            document.getElementById('aiChatWidget').style.display = 'flex';
+            document.getElementById('chatInput').value = q;
+            sendChatMessage();
+        }
+
+        function shareToSocial(title, text) {
+            triggerSocialShare();
+        }
+
+        // --- Dashboard Specific AI overrides ---
+        window.analyzeMyVibe = function() {
+            const status = document.getElementById('dashVibeStatus');
+            const icon = document.getElementById('dashVibeIcon');
+            status.innerText = "Analyzing Patterns...";
+            icon.className = "fas fa-sync fa-spin";
+            
+            setTimeout(() => {
+                status.innerText = "Deep Neural Scan...";
+                setTimeout(() => {
+                    status.innerText = "Growth Level: 96%";
+                    icon.className = "fas fa-brain";
+                    icon.style.color = "#4caf50";
+                    Swal.fire({
+                        title: "Neural Synergy Active",
+                        text: "Mindra has successfully synchronized with your current academic momentum. Cognitive load is optimal.",
+                        icon: "success",
+                        confirmButtonColor: "var(--primary)"
+                    });
+                }, 1000);
+            }, 800);
+        };
+
+        window.triggerSocialShare = function() {
+            const text = "I'm dominating my academic goals using Mindra AI! 🚀";
+            const url = window.location.origin;
+            const twitter = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+            const whatsapp = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`;
+            const linkedin = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+
+            Swal.fire({
+                title: 'Broadcast Achievement',
+                html: `
+                    <div style="display:flex; gap:20px; justify-content:center; padding:20px; font-size:3rem;">
+                        <a href="${twitter}" target="_blank" style="color:#1da1f2;"><i class="fab fa-twitter"></i></a>
+                        <a href="${linkedin}" target="_blank" style="color:#0077b5;"><i class="fab fa-linkedin"></i></a>
+                        <a href="${whatsapp}" target="_blank" style="color:#25d366;"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                    <p style="margin-top:10px; font-size:0.9rem; color:#64748b;" data-i18n="social_desc_swal">Share your academic mastery on Mindra AI Hub Nodes.</p>
+                `,
+                showConfirmButton: false,
+                showCloseButton: true
+            });
+        };
+
+        window.showLanguageSelector = function() {
+            Swal.fire({
+                title: 'Link Language Node',
+                input: 'select',
+                inputOptions: { 'en': 'English', 'hi': 'Hindi (हिन्दी)', 'es': 'Spanish', 'fr': 'French' },
+                confirmButtonText: 'Sync',
+                showCancelButton: true,
+                confirmButtonColor: 'var(--primary)'
+            }).then(r => {
+                if(r.isConfirmed) {
+                    const lang = r.value;
+                    localStorage.setItem('preferred_lang', lang);
+                    
+                    if(window.applyTranslations) window.applyTranslations(lang);
+                    if(document.getElementById('langSelect')) document.getElementById('langSelect').value = lang;
+                    
+                    // Force welcome text update
+                    const welcomeName = studentData ? studentData.name.split(' ')[0] : 'Alex';
+                    const welcomePhrases = { 'en': 'Morning', 'hi': 'नमस्ते', 'es': 'Hola', 'fr': 'Bonjour' };
+                    const welcomeText = welcomePhrases[lang] || 'Morning';
+                    const welcomeEl = document.querySelector('.dashboard-hero h1');
+                    if(welcomeEl) welcomeEl.innerHTML = `<span data-i18n="welcome">${welcomeText}</span>, <span id="welcomeName">${welcomeName}</span>! 🎓`;
+
+                    Swal.fire({
+                        title: "Neural Recalibrated",
+                        text: "Application nodes synced to your linguistic mode.",
+                        icon: "success",
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                }
+            });
+        };
+
+        // Update Voice Function to handle Card UI (Sync with global lang)
+        const originalStartVoice = startVoiceInput;
+        window.startVoiceProtocol = function() {
+            const status = document.getElementById('dashVoiceStatus');
+            const card = document.getElementById('dashVoiceCard');
+            const langSelect = document.getElementById('langSelect');
+            const lang = langSelect ? langSelect.value : 'en';
+            
+            if (!('webkitSpeechRecognition' in window)) {
+                Swal.fire("Incompatible", "Voice not supported.", "error");
+                return;
+            }
+            const recognition = new webkitSpeechRecognition();
+            recognition.lang = lang === 'hi' ? 'hi-IN' : lang === 'es' ? 'es-ES' : lang === 'fr' ? 'fr-FR' : 'en-US';
+            
+            status.innerText = "Listening...";
+            card.style.background = "rgba(25, 118, 210, 0.1)";
+
+            recognition.onresult = (e) => {
+                const text = e.results[0][0].transcript;
+                document.getElementById('chatInput').value = text;
+                status.innerText = "Heard: " + (text.length > 15 ? text.substring(0,12)+'...' : text);
+                sendChatMessage();
+            };
+            recognition.onend = () => {
+                setTimeout(() => {
+                    status.innerText = "Tap to Speak";
+                    card.style.background = "";
+                }, 2000);
+            };
+            recognition.start();
+        };
+
+        // Live Language Selector Listener
+        document.getElementById('langSelect').addEventListener('change', (e) => {
+            const lang = e.target.value;
+            localStorage.setItem('preferred_lang', lang);
+            if(window.applyTranslations) window.applyTranslations(lang);
+            Swal.fire({
+                title: "Language Linked",
+                text: "Global neural recalibration successful.",
+                icon: "success",
+                toast: true,
+                position: 'bottom-end',
+                timer: 3000,
+                showConfirmButton: false
+            });
+        });
+    </script>
+</body>
+</html>
